@@ -9,6 +9,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
 
     <uses-feature
         android:name="android.hardware.telephony"
@@ -46,6 +53,24 @@
             android:name=".emergency.EmergencyService"
             android:exported="false"
             android:foregroundServiceType="location|shortService" />
+
+        <service
+            android:name=".emergency.TrackingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Has its own task and stays out of recent apps, so it does not lead to Abhoy. -->
+        <activity
+            android:name=".fakecall.FakeCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/incoming_call"
+            android:launchMode="singleInstance"
+            android:taskAffinity="" />
+
+        <receiver
+            android:name=".fakecall.FakeCallReceiver"
+            android:exported="false" />
 
         <!-- Lets AppCompat remember the chosen app language below Android 13. -->
         <service

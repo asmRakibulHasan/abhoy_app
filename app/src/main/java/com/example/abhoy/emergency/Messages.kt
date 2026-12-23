@@ -15,8 +15,19 @@ private const val MAX_NAME_LENGTH = 40
 fun sosMessage(name: String, fix: Fix?, nowMillis: Long): String {
     val who = name.cleaned()
     val start = if (who.isEmpty()) "SOS! I need help." else "SOS! $who needs help."
-    if (fix == null) return "$start Location not available."
+    return "$start ${place(fix, nowMillis)}"
+}
 
+fun trackMessage(name: String, fix: Fix?, nowMillis: Long, first: Boolean): String {
+    val who = name.cleaned().ifEmpty { "Your contact" }
+    val start = if (first) "$who shares their location for 1 hour." else "$who is here:"
+    return "$start ${place(fix, nowMillis)}"
+}
+
+fun trackEndMessage(name: String) = "${name.cleaned().ifEmpty { "Your contact" }} stopped sharing their location."
+
+private fun place(fix: Fix?, nowMillis: Long): String {
+    if (fix == null) return "Location not available."
     val link = String.format(Locale.US, "https://maps.google.com/?q=%.5f,%.5f", fix.latitude, fix.longitude)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(nowMillis - fix.timeMillis)
     val age = when {
@@ -24,7 +35,7 @@ fun sosMessage(name: String, fix: Fix?, nowMillis: Long): String {
         minutes < 120 -> " (location is $minutes min old)"
         else -> " (location is ${minutes / 60} hours old)"
     }
-    return "$start $link$age"
+    return "$link$age"
 }
 
 fun safeMessage(name: String): String {

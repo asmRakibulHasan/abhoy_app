@@ -46,6 +46,7 @@ import com.example.abhoy.data.EventOrder
 import com.example.abhoy.data.EventType
 import com.example.abhoy.data.HistoryEvent
 import com.example.abhoy.ui.theme.EventBlue
+import com.example.abhoy.ui.theme.EventGreen
 import com.example.abhoy.ui.theme.EventOrange
 import com.example.abhoy.ui.theme.EventRed
 import com.example.abhoy.ui.theme.EventYellow
@@ -62,6 +63,7 @@ private val EventType.style
         EventType.Fire -> EventStyle(R.string.event_fire, R.drawable.ic_flame, EventYellow)
         EventType.Police -> EventStyle(R.string.event_police, R.drawable.ic_shield, EventBlue)
         EventType.Panic -> EventStyle(R.string.event_panic, R.drawable.ic_alarm, EventOrange)
+        EventType.Tracking -> EventStyle(R.string.event_tracking, R.drawable.ic_my_location, EventGreen)
     }
 
 private val EventOrder.label

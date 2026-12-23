@@ -18,7 +18,15 @@ interface HistoryDao {
     @Query("UPDATE events SET details = :details WHERE id = :id")
     suspend fun setDetails(id: Long, details: String)
 
-    @Query("UPDATE events SET active = 0")
+    @Query("UPDATE events SET active = 0 WHERE id = :id")
+    suspend fun resolve(id: Long)
+
+    /** Closes shares that were cut off when Android ended the app. */
+    @Query("UPDATE events SET active = 0 WHERE type = 'Tracking'")
+    suspend fun resolveTracking()
+
+    /** Location sharing has its own end, so it stays as it is. */
+    @Query("UPDATE events SET active = 0 WHERE type != 'Tracking'")
     suspend fun resolveAll()
 }
 

@@ -125,7 +125,7 @@ class AlertController(private val app: AbhoyApplication) {
     private suspend fun deliver() {
         val alert = state.value ?: return
         if (!app.canSendSms()) {
-            updateLog(app.getString(R.string.history_sos_app))
+            updateLog(app.text(R.string.history_sos_app))
             setPhase(AlertPhase.NeedsSmsApp)
             return
         }
@@ -141,7 +141,7 @@ class AlertController(private val app: AbhoyApplication) {
 
         val results = state.value?.recipients.orEmpty()
         val sent = results.count { it.status == SendStatus.Sent }
-        updateLog(app.getString(R.string.history_sos_result, sent, results.size))
+        updateLog(app.text(R.string.history_sos_result, sent, results.size))
         setPhase(AlertPhase.Finished)
     }
 
@@ -153,7 +153,7 @@ class AlertController(private val app: AbhoyApplication) {
 
     /** Written before sending, so there is a record even if the phone dies meanwhile. */
     private suspend fun logSos(now: Long, fix: Fix?) = saveHistory {
-        val started = HistoryEvent(EventType.Panic, now, true, fix?.coordinates, app.getString(R.string.history_sos_started))
+        val started = HistoryEvent(EventType.Panic, now, true, fix?.coordinates, app.text(R.string.history_sos_started))
         event = started.copy(id = app.historyDao.add(started))
     }
 

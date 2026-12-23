@@ -30,6 +30,8 @@ private const val LOCATE_TIMEOUT_MILLIS = 10_000L
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as AbhoyApplication
     val alerts = app.alerts
+    val trackingController = app.tracking
+    val fakeCallController = app.fakeCall
 
     /** The saved profile. Null until it has been read. */
     var profile by mutableStateOf<Profile?>(null)
@@ -110,7 +112,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             timeMillis = System.currentTimeMillis(),
             active = false,
             place = position?.coordinates,
-            details = app.getString(R.string.history_dialer, name)
+            details = app.text(R.string.history_dialer, name)
         )
         viewModelScope.launch {
             try {

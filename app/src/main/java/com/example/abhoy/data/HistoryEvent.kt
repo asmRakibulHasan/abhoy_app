@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /** Stored by name, so do not rename these. */
-enum class EventType { Medical, Fire, Police, Panic }
+enum class EventType { Medical, Fire, Police, Panic, Tracking }
 
 enum class EventOrder { All, Date, Time, Event }
 

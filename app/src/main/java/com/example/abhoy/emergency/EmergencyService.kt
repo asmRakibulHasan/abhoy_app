@@ -3,7 +3,6 @@ package com.example.abhoy.emergency
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.app.PendingIntent
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -74,8 +73,8 @@ class EmergencyService : Service() {
 
     private fun notification() = NotificationCompat.Builder(this, CHANNEL)
         .setSmallIcon(R.drawable.ic_shield)
-        .setContentTitle(getString(R.string.app_name))
-        .setContentText(getString(R.string.alert_notification))
+        .setContentTitle((application as AbhoyApplication).text(R.string.app_name))
+        .setContentText((application as AbhoyApplication).text(R.string.alert_notification))
         .setOngoing(true)
         .setContentIntent(
             PendingIntent.getActivity(
@@ -85,14 +84,14 @@ class EmergencyService : Service() {
         .build()
 
     companion object {
-        fun start(context: Context) {
-            NotificationManagerCompat.from(context).createNotificationChannel(
+        fun start(app: AbhoyApplication) {
+            NotificationManagerCompat.from(app).createNotificationChannel(
                 NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
-                    .setName(context.getString(R.string.alert_channel))
+                    .setName(app.text(R.string.alert_channel))
                     .build()
             )
             try {
-                ContextCompat.startForegroundService(context, Intent(context, EmergencyService::class.java))
+                ContextCompat.startForegroundService(app, Intent(app, EmergencyService::class.java))
             } catch (e: IllegalStateException) {
                 Log.w("EmergencyService", "Could not start", e)
             }

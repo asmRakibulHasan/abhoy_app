@@ -7,6 +7,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.text.format.DateFormat
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
@@ -58,16 +59,19 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.abhoy.R
 import com.example.abhoy.data.StationType
 import com.example.abhoy.emergency.AlertKind
+import com.example.abhoy.emergency.Tracking
 import com.example.abhoy.emergency.hasPermission
 import com.example.abhoy.emergency.recipients
 import com.example.abhoy.ui.nearby.NearbySheet
 import com.example.abhoy.ui.openWeb
 import com.example.abhoy.ui.theme.SosRed
 import com.example.abhoy.ui.theme.SosRing
+import java.util.Date
 
 private enum class HomeAction(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Police(R.string.police, R.drawable.ic_police),
@@ -78,7 +82,7 @@ private enum class HomeAction(@StringRes val label: Int, @DrawableRes val icon: 
     TrackMe(R.string.track_me, R.drawable.ic_track),
 }
 
-private enum class HomeDialog { NoContacts, ConfirmSafe, ExplainPermissions }
+private enum class HomeDialog { NoContacts, ConfirmSafe, ExplainPermissions, Track, FakeCall }
 
 private enum class SetupProblem(@StringRes val label: Int) {
     Sms(R.string.setup_sms),
@@ -118,6 +122,10 @@ fun HomeScreen(
     var dialog by rememberSaveable { mutableStateOf<HomeDialog?>(null) }
     var pending by rememberSaveable { mutableStateOf<AlertKind?>(null) }
     var problem by remember { mutableStateOf<SetupProblem?>(null) }
+    val tracking by viewModel.trackingController.tracking.collectAsStateWithLifecycle()
+    val fakeCall by viewModel.fakeCallController.call.collectAsStateWithLifecycle()
+    val trackRefused = stringResource(R.string.track_refused)
+    val fakeCallRefused = stringResource(R.string.fake_call_refused)
 
     // Contacts and permissions can change on other screens, so check again on every return.
     LifecycleResumeEffect(Unit) {
@@ -201,6 +209,20 @@ fun HomeScreen(
                 pending = null
             }
         )
+        HomeDialog.Track -> TrackDialog(
+            active = tracking != null,
+            contactCount = contactCount,
+            onStart = { profile?.let(viewModel.trackingController::start) },
+            onStop = viewModel.trackingController::stop,
+            onRefused = { showMessage(trackRefused) },
+            onDismiss = { dialog = null }
+        )
+        HomeDialog.FakeCall -> FakeCallDialog(
+            call = fakeCall,
+            controller = viewModel.fakeCallController,
+            onRefused = { showMessage(fakeCallRefused) },
+            onDismiss = { dialog = null }
+        )
         null -> Unit
     }
 
@@ -264,21 +286,25 @@ fun HomeScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { action ->
                                 val name = stringResource(action.label)
-                                val message = stringResource(R.string.feature_not_ready, name)
                                 val onClick = {
                                     when (action) {
                                         HomeAction.Police -> viewModel.openList = StationType.Police
                                         HomeAction.Fire -> viewModel.openList = StationType.Fire
                                         HomeAction.Hospital -> viewModel.openList = StationType.Hospital
                                         HomeAction.Safe -> request(AlertKind.Safe)
-                                        HomeAction.FakeCall, HomeAction.TrackMe -> showMessage(message)
+                                        HomeAction.FakeCall -> dialog = HomeDialog.FakeCall
+                                        HomeAction.TrackMe -> if (profile != null) {
+                                            dialog = if (contactCount == 0) HomeDialog.NoContacts else HomeDialog.Track
+                                        }
                                     }
                                 }
                                 ActionTile(name, action.icon, onClick, Modifier.weight(1f))
                             }
                         }
                     }
+                    val sharing = tracking
                     when {
+                        sharing != null -> TrackingBanner(sharing) { dialog = HomeDialog.Track }
                         profile != null && contactCount == 0 -> SetupBanner(R.string.setup_contacts, onOpenProfile)
                         problem != null -> SetupBanner(problem!!.label) { dialog = HomeDialog.ExplainPermissions }
                         else -> StatusBanner()
@@ -348,6 +374,33 @@ private fun StatusBanner() {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(14.dp)
         )
+    }
+}
+
+@Composable
+private fun TrackingBanner(tracking: Tracking, onClick: () -> Unit) {
+    val format = DateFormat.getTimeFormat(LocalContext.current)
+    val time = { millis: Long -> format.format(Date(millis)) }
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(15.dp),
+        color = if (tracking.failed) colors.errorContainer else colors.secondaryContainer,
+        contentColor = if (tracking.failed) colors.onErrorContainer else colors.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(10.dp)) {
+            Text(stringResource(R.string.tracking_until, time(tracking.endsAtMillis)), fontWeight = FontWeight.Medium)
+            val last = tracking.lastSentMillis
+            Text(
+                when {
+                    tracking.failed -> stringResource(R.string.tracking_failed)
+                    last != null -> stringResource(R.string.tracking_last, time(last))
+                    else -> stringResource(R.string.alert_sending)
+                },
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 

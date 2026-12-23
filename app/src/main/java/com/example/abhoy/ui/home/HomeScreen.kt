@@ -60,9 +60,12 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.abhoy.R
+import com.example.abhoy.data.StationType
 import com.example.abhoy.emergency.AlertKind
 import com.example.abhoy.emergency.hasPermission
 import com.example.abhoy.emergency.recipients
+import com.example.abhoy.ui.nearby.NearbySheet
+import com.example.abhoy.ui.openWeb
 import com.example.abhoy.ui.theme.SosRed
 import com.example.abhoy.ui.theme.SosRing
 
@@ -130,6 +133,7 @@ fun HomeScreen(
     }
     val permissions = rememberLauncherForActivityResult(RequestMultiplePermissions()) {
         problem = context.permissionProblem()
+        viewModel.locate()
         val kind = pending
         pending = null
         if (kind != null) {
@@ -153,6 +157,17 @@ fun HomeScreen(
                 send(kind)
             }
         }
+    }
+
+    viewModel.openList?.let { type ->
+        NearbySheet(
+            type = type,
+            state = viewModel.nearby,
+            onAllowLocation = { dialog = HomeDialog.ExplainPermissions },
+            onRetry = { viewModel.locate() },
+            onCalled = { name -> viewModel.logCall(type, name) },
+            onDismiss = { viewModel.openList = null }
+        )
     }
 
     when (dialog) {
@@ -189,28 +204,42 @@ fun HomeScreen(
         null -> Unit
     }
 
-    val locationMessage = stringResource(R.string.feature_not_ready, stringResource(R.string.my_location))
+    var mapLoaded by remember { mutableStateOf<Boolean?>(null) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // The map takes the space the controls leave free. Short screens scroll.
         val mapHeight = (maxHeight - SheetHeight).coerceAtLeast(220.dp)
 
         Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            SampleMap(Modifier.fillMaxWidth().height(mapHeight + 24.dp))
+            StationMap(
+                stations = viewModel.stations,
+                position = viewModel.position,
+                centerRequest = viewModel.centerRequest,
+                bottomInset = SosSize / 2 + 24.dp,
+                onLoaded = { mapLoaded = it },
+                modifier = Modifier.fillMaxWidth().height(mapHeight + 24.dp)
+            )
             Box(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp)) {
                 Surface(
+                    onClick = { context.openWeb("https://www.openstreetmap.org/copyright") },
                     shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.align(Alignment.TopStart)
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    modifier = Modifier.align(Alignment.TopStart).padding(end = 60.dp)
                 ) {
                     Text(
-                        stringResource(R.string.sample_map),
-                        style = MaterialTheme.typography.labelMedium,
+                        stringResource(if (mapLoaded == false) R.string.map_offline else R.string.map_credits),
+                        style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
                 Surface(
-                    onClick = { showMessage(locationMessage) },
+                    onClick = {
+                        if (context.hasPermission(ACCESS_COARSE_LOCATION)) {
+                            viewModel.locate(center = true)
+                        } else {
+                            dialog = HomeDialog.ExplainPermissions
+                        }
+                    },
                     shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 2.dp,
@@ -237,7 +266,13 @@ fun HomeScreen(
                                 val name = stringResource(action.label)
                                 val message = stringResource(R.string.feature_not_ready, name)
                                 val onClick = {
-                                    if (action == HomeAction.Safe) request(AlertKind.Safe) else showMessage(message)
+                                    when (action) {
+                                        HomeAction.Police -> viewModel.openList = StationType.Police
+                                        HomeAction.Fire -> viewModel.openList = StationType.Fire
+                                        HomeAction.Hospital -> viewModel.openList = StationType.Hospital
+                                        HomeAction.Safe -> request(AlertKind.Safe)
+                                        HomeAction.FakeCall, HomeAction.TrackMe -> showMessage(message)
+                                    }
                                 }
                                 ActionTile(name, action.icon, onClick, Modifier.weight(1f))
                             }

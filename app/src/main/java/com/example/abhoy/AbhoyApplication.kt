@@ -6,6 +6,7 @@ import com.example.abhoy.data.HistoryDatabase
 import com.example.abhoy.data.PhotoStore
 import com.example.abhoy.data.ProfileStore
 import com.example.abhoy.data.SettingsStore
+import com.example.abhoy.data.StationStore
 import com.example.abhoy.data.Vault
 import com.example.abhoy.data.keystoreKey
 import com.example.abhoy.emergency.AlertController
@@ -24,6 +25,7 @@ class AbhoyApplication : Application() {
         Room.databaseBuilder(this, HistoryDatabase::class.java, "history.db").build().historyDao()
     }
 
+    val stationStore by lazy { StationStore(this) }
     val locator by lazy { Locator(this) }
     val smsSender by lazy { SmsSender(this) }
     val alerts by lazy { AlertController(this) }

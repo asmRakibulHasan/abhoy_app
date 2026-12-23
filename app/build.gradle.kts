@@ -37,6 +37,10 @@ android {
     buildFeatures {
         compose = true
     }
+    lint {
+        // This rule comes from MapLibre and asks for a logging library the app does not use.
+        disable += "LogNotTimber"
+    }
 }
 
 dependencies {
@@ -55,6 +59,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.room.runtime)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.maplibre)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

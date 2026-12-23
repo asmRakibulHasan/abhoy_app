@@ -14,7 +14,6 @@
     <string name="safe">Safe</string>
     <string name="track_me">Track Me</string>
     <string name="my_location">My location</string>
-    <string name="sample_map">Sample map</string>
     <string name="tracking_off">Tracking Status: Off</string>
     <string name="feature_not_ready">%1$s is not working yet.</string>
     <string name="history_title">Emergency History</string>
@@ -119,4 +118,25 @@
         <item quantity="one">This sends an SMS to %1$d contact.</item>
         <item quantity="other">This sends an SMS to %1$d contacts.</item>
     </plurals>
+    <string name="map_credits">OpenFreeMap © OpenMapTiles, data © OpenStreetMap</string>
+    <string name="map_offline">The map needs internet. Calls and nearby stations still work.</string>
+    <string name="data_credits">Map and station data © OpenStreetMap contributors, available under the Open Database License (ODbL).</string>
+    <string name="nearby_police">Police near you</string>
+    <string name="nearby_fire">Fire stations near you</string>
+    <string name="nearby_hospital">Hospitals near you</string>
+    <string name="nearby_after_call">No answer? Try another number.</string>
+    <string name="nearby_note">999 is the national emergency number. Station numbers come from OpenStreetMap and are not verified.</string>
+    <string name="nearby_no_permission">Allow location to see the nearest stations.</string>
+    <string name="nearby_no_location">Your location could not be found. Turn on location, then try again.</string>
+    <string name="nearby_none">No station is known within 100 km. Call 999.</string>
+    <string name="allow_location">Allow location</string>
+    <string name="unnamed_police">Police station (no name)</string>
+    <string name="unnamed_fire">Fire station (no name)</string>
+    <string name="unnamed_hospital">Hospital (no name)</string>
+    <string name="no_number">No number</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string name="open_map">Map</string>
+    <string name="call">Call</string>
+    <string name="call_station">Call %1$s (%2$.1f km)</string>
+    <string name="history_dialer">Opened the dialer for %1$s.</string>
 </resources>

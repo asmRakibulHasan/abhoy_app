@@ -1,8 +1,5 @@
 package com.example.abhoy.ui.home
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import com.example.abhoy.R
 import com.example.abhoy.emergency.Alert
@@ -51,6 +47,9 @@ import com.example.abhoy.emergency.AlertKind
 import com.example.abhoy.emergency.AlertPhase
 import com.example.abhoy.emergency.Recipient
 import com.example.abhoy.emergency.SendStatus
+import com.example.abhoy.ui.EMERGENCY_NUMBER
+import com.example.abhoy.ui.dial
+import com.example.abhoy.ui.openSmsApp
 import com.example.abhoy.ui.theme.SosRed
 
 /** Covers the whole screen while an alert runs and until its result is closed. */
@@ -168,7 +167,7 @@ private fun ResultContent(alert: Alert, onRetry: () -> Unit, onClose: () -> Unit
     }
     if (alert.kind == AlertKind.Sos) {
         Button(
-            onClick = { context.dialEmergency() },
+            onClick = { context.dial(EMERGENCY_NUMBER) },
             colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) { Text(stringResource(R.string.call_999)) }
@@ -214,18 +213,4 @@ fun MessageDialog(title: String, text: String, confirm: String, onConfirm: () ->
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
-}
-
-private fun Context.openSmsApp(phones: List<String>, text: String) =
-    open(Intent(Intent.ACTION_SENDTO, "smsto:${phones.joinToString(";")}".toUri()).putExtra("sms_body", text))
-
-/** Opens the dialer. Android does not let normal apps call emergency numbers directly. */
-private fun Context.dialEmergency() = open(Intent(Intent.ACTION_DIAL, "tel:999".toUri()))
-
-private fun Context.open(intent: Intent) {
-    try {
-        startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        // Tablets may have no SMS or phone app. The numbers and the text stay visible.
-    }
 }

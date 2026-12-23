@@ -14,7 +14,6 @@
     <string name="safe">নিরাপদ</string>
     <string name="track_me">ট্র্যাক মি</string>
     <string name="my_location">আমার অবস্থান</string>
-    <string name="sample_map">নমুনা মানচিত্র</string>
     <string name="tracking_off">ট্র্যাকিং: বন্ধ</string>
     <string name="feature_not_ready">%1$s এখনও চালু হয়নি।</string>
     <string name="history_title">জরুরি ইতিহাস</string>
@@ -119,4 +118,25 @@
         <item quantity="one">%1$d জনকে SMS পাঠানো হবে।</item>
         <item quantity="other">%1$d জনকে SMS পাঠানো হবে।</item>
     </plurals>
+    <string name="map_credits">OpenFreeMap © OpenMapTiles, ডেটা © OpenStreetMap</string>
+    <string name="map_offline">মানচিত্রের জন্য ইন্টারনেট প্রয়োজন। কল ও কাছের স্টেশনের তালিকা তবুও কাজ করবে।</string>
+    <string name="data_credits">মানচিত্র ও স্টেশনের তথ্য © OpenStreetMap অবদানকারীগণ, Open Database License (ODbL)-এর আওতায়।</string>
+    <string name="nearby_police">কাছের পুলিশ</string>
+    <string name="nearby_fire">কাছের ফায়ার স্টেশন</string>
+    <string name="nearby_hospital">কাছের হাসপাতাল</string>
+    <string name="nearby_after_call">কেউ ধরেনি? অন্য নম্বরে চেষ্টা করুন।</string>
+    <string name="nearby_note">৯৯৯ জাতীয় জরুরি সেবা নম্বর। স্টেশনের নম্বরগুলো OpenStreetMap থেকে নেওয়া, যাচাই করা নয়।</string>
+    <string name="nearby_no_permission">কাছের স্টেশন দেখতে অবস্থানের অনুমতি দিন।</string>
+    <string name="nearby_no_location">আপনার অবস্থান পাওয়া যায়নি। লোকেশন চালু করে আবার চেষ্টা করুন।</string>
+    <string name="nearby_none">১০০ কিমির মধ্যে কোনো স্টেশনের তথ্য নেই। ৯৯৯ নম্বরে কল করুন।</string>
+    <string name="allow_location">অবস্থানের অনুমতি দিন</string>
+    <string name="unnamed_police">থানা (নাম নেই)</string>
+    <string name="unnamed_fire">ফায়ার স্টেশন (নাম নেই)</string>
+    <string name="unnamed_hospital">হাসপাতাল (নাম নেই)</string>
+    <string name="no_number">নম্বর নেই</string>
+    <string name="distance_km">%1$.1f কিমি</string>
+    <string name="open_map">মানচিত্র</string>
+    <string name="call">কল</string>
+    <string name="call_station">%1$s-এ কল করুন (%2$.1f কিমি)</string>
+    <string name="history_dialer">%1$s-এর জন্য ডায়ালার খোলা হয়েছে।</string>
 </resources>

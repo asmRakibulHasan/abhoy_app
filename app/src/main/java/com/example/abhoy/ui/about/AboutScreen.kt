@@ -106,6 +106,12 @@ fun AboutScreen(onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             DeveloperList()
+            Text(
+                stringResource(R.string.data_credits),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Surface(shape = RoundedCornerShape(5.dp), color = Green, contentColor = Color.White) {
                 Text(
                     stringResource(R.string.academic_project).uppercase(),

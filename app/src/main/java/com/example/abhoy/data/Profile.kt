@@ -1,7 +1,14 @@
 package com.example.abhoy.data
 
-data class Contact(val name: String = "", val phone: String = "")
+import kotlinx.serialization.Serializable
 
+@Serializable
+data class Contact(val name: String = "", val phone: String = "") {
+    /** An untouched contact is fine. Once a name or number is given, the number must work. */
+    val hasPhoneError get() = (name.isNotBlank() || phone.isNotBlank()) && normalizePhone(phone) == null
+}
+
+@Serializable
 data class Address(
     val division: String = "",
     val district: String = "",
@@ -10,6 +17,7 @@ data class Address(
     val village: String = "",
 )
 
+@Serializable
 data class Profile(
     val fullName: String = "",
     val contacts: List<Contact> = List(3) { Contact() },
@@ -22,12 +30,16 @@ data class Profile(
 
 val bloodTypes = listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 
-/** Placeholder until the profile is stored on the device. Contacts stay empty: no invented numbers. */
-val sampleProfile = Profile(
-    fullName = "Fatima Khan",
-    presentAddress = Address("Dhaka", "Dhaka", "Gulshan Thana", "Ward 19", "Gulshan 1"),
-    permanentAddress = Address(upazila = "Gulshan Upazila", union = "Ward 18"),
-    bloodType = "O+",
-    medicalHistory = "Hypertension, Asthma",
-    allergies = "Penicillin",
-)
+private val mobileNumber = Regex("""(?:\+?880|0)(1[3-9]\d{8})""")
+
+/**
+ * Returns a Bangladesh mobile number as +8801XXXXXXXXX, or null if it is not one.
+ * Landlines are rejected because they cannot receive SMS. Bangla digits are accepted.
+ */
+fun normalizePhone(input: String): String? {
+    val digits = input
+        .filterNot { it.isWhitespace() || it in "-()" }
+        .map { if (it in '০'..'৯') '0' + (it - '০') else it }
+        .joinToString("")
+    return mobileNumber.matchEntire(digits)?.let { "+880" + it.groupValues[1] }
+}

@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -110,18 +111,20 @@ fun HistoryScreen(
                 )
             }
         }
+        val events = viewModel.events ?: return@Column
+        if (events.isEmpty()) {
+            Text(
+                stringResource(R.string.history_empty),
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(32.dp)
+            )
+        }
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            item {
-                Text(
-                    stringResource(R.string.history_sample),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            items(viewModel.events) { EventCard(it) }
+            items(events, key = { it.id }) { EventCard(it) }
         }
     }
 }
@@ -156,13 +159,13 @@ private fun EventCard(event: HistoryEvent) {
                 verticalArrangement = Arrangement.spacedBy(3.dp),
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
             ) {
-                EventRow(R.string.label_location, stringResource(event.place), R.drawable.ic_pin)
+                EventRow(R.string.label_location, event.place ?: stringResource(R.string.place_unknown), R.drawable.ic_pin)
                 EventRow(R.string.label_time, formatTime(event.timeMillis))
                 EventRow(
                     R.string.label_status,
                     stringResource(if (event.active) R.string.status_active else R.string.status_resolved)
                 )
-                EventRow(R.string.label_details, stringResource(event.details))
+                EventRow(R.string.label_details, event.details)
             }
         }
     }

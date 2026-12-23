@@ -1,19 +1,22 @@
 package com.example.abhoy.data
 
-import androidx.annotation.StringRes
-import com.example.abhoy.R
-import java.util.Calendar
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
+/** Stored by name, so do not rename these. */
 enum class EventType { Medical, Fire, Police, Panic }
 
 enum class EventOrder { All, Date, Time, Event }
 
+@Entity(tableName = "events")
 data class HistoryEvent(
     val type: EventType,
     val timeMillis: Long,
     val active: Boolean,
-    @StringRes val place: Int,
-    @StringRes val details: Int,
+    /** Null when the location was not known. */
+    val place: String?,
+    val details: String,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
 )
 
 /** All and Time show newest first, Date is chronological, Event groups by type. */
@@ -22,17 +25,3 @@ fun List<HistoryEvent>.ordered(order: EventOrder): List<HistoryEvent> = when (or
     EventOrder.Date -> sortedBy { it.timeMillis }
     EventOrder.Event -> sortedWith(compareBy<HistoryEvent> { it.type }.thenByDescending { it.timeMillis })
 }
-
-/** Placeholder until events are stored on the device. */
-val sampleEvents = listOf(
-    HistoryEvent(EventType.Medical, sampleTime(15, 20, 30), true, R.string.sample_place_1, R.string.sample_detail_medical),
-    HistoryEvent(EventType.Fire, sampleTime(12, 10, 15), false, R.string.sample_place_2, R.string.sample_detail_fire),
-    HistoryEvent(EventType.Police, sampleTime(10, 14, 45), false, R.string.sample_place_3, R.string.sample_detail_police),
-    HistoryEvent(EventType.Panic, sampleTime(8, 11, 20), false, R.string.sample_place_4, R.string.sample_detail_panic),
-)
-
-private fun sampleTime(day: Int, hour: Int, minute: Int): Long =
-    Calendar.getInstance().apply {
-        clear()
-        set(2024, Calendar.MARCH, day, hour, minute)
-    }.timeInMillis

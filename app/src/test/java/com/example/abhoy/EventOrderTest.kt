@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class EventOrderTest {
-    private fun event(type: EventType, time: Long) = HistoryEvent(type, time, false, 0, 0)
+    private fun event(type: EventType, time: Long) = HistoryEvent(type, time, false, null, "")
 
     private val events = listOf(
         event(EventType.Panic, 2),

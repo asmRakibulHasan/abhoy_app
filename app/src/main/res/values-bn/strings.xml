@@ -23,7 +23,6 @@
     <string name="filter_date">তারিখ অনুযায়ী</string>
     <string name="filter_time">সময় অনুযায়ী</string>
     <string name="filter_event">ঘটনা অনুযায়ী</string>
-    <string name="history_sample">নমুনা ঘটনা</string>
     <string name="event_medical">চিকিৎসা জরুরি অবস্থা</string>
     <string name="event_fire">অগ্নি সতর্কতা</string>
     <string name="event_police">পুলিশ কল</string>
@@ -34,14 +33,6 @@
     <string name="label_details">বিবরণ:</string>
     <string name="status_active">চলমান</string>
     <string name="status_resolved">সমাধান হয়েছে</string>
-    <string name="sample_place_1">গুলশান ১, ঢাকা</string>
-    <string name="sample_place_2">বনানী, ঢাকা</string>
-    <string name="sample_place_3">ধানমন্ডি, ঢাকা</string>
-    <string name="sample_place_4">মিরপুর ১০, ঢাকা</string>
-    <string name="sample_detail_medical">নিকটস্থ হাসপাতালে কল করা হয়েছে।</string>
-    <string name="sample_detail_fire">নিকটস্থ ফায়ার স্টেশনে কল করা হয়েছে।</string>
-    <string name="sample_detail_police">নিকটস্থ থানায় কল করা হয়েছে।</string>
-    <string name="sample_detail_panic">৩ জন জরুরি যোগাযোগে SOS পাঠানো হয়েছে।</string>
     <string name="full_name">পূর্ণ নাম</string>
     <string name="change_photo">ছবি পরিবর্তন করুন</string>
     <string name="emergency_contacts">জরুরি যোগাযোগ</string>
@@ -72,7 +63,6 @@
     <string name="dark_mode">ডার্ক মোড</string>
     <string name="about_app">অভয় অ্যাপ সম্পর্কে</string>
     <string name="save_profile">প্রোফাইল সংরক্ষণ করুন</string>
-    <string name="save_not_ready">সংরক্ষণ এখনও চালু হয়নি। অ্যাপ বন্ধ করলে পরিবর্তন মুছে যাবে।</string>
     <string name="about_title">অভয় সম্পর্কে</string>
     <string name="share">শেয়ার</string>
     <string name="about_description">অভয় একটি ব্যক্তিগত নিরাপত্তা অ্যাপ। তাৎক্ষণিক সতর্কবার্তা, জরুরি যোগাযোগ ও নিরাপত্তা টুল দিয়ে এটি আপনার সুরক্ষায় সহায়তা করে। সংযুক্ত থাকুন, নিরাপদ থাকুন।</string>
@@ -84,4 +74,15 @@
     <string name="role_data">ডেটা অ্যানালিস্ট ও সিস্টেম আর্কিটেক্ট</string>
     <string name="academic_project">একাডেমিক প্রকল্প</string>
     <string name="close">বন্ধ করুন</string>
+    <string name="history_empty">এখনও কোনো জরুরি ঘটনা নেই।</string>
+    <string name="place_unknown">অজানা</string>
+    <string name="invalid_phone">সঠিক মোবাইল নম্বর দিন</string>
+    <string name="fix_phone_numbers">সংরক্ষণ হয়নি। যোগাযোগের ফোন নম্বরগুলো দেখুন।</string>
+    <string name="profile_saved">প্রোফাইল সংরক্ষণ হয়েছে।</string>
+    <string name="save_failed">সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="load_failed">সংরক্ষিত কিছু তথ্য পড়া যায়নি।</string>
+    <string name="photo_failed">ছবিটি খোলা যায়নি।</string>
+    <string name="photo_added">ছবি যোগ করা হয়েছে</string>
+    <string name="change">পরিবর্তন করুন</string>
+    <string name="remove">মুছে ফেলুন</string>
 </resources>

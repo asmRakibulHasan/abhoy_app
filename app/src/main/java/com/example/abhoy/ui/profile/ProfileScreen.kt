@@ -1,9 +1,13 @@
 package com.example.abhoy.ui.profile
 
+import android.graphics.Bitmap
 import androidx.activity.compose.LocalActivity
-import androidx.annotation.DrawableRes
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -36,15 +41,20 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -62,11 +72,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.abhoy.R
 import com.example.abhoy.data.Address
 import com.example.abhoy.data.Contact
+import com.example.abhoy.data.Photo
 import com.example.abhoy.data.bloodTypes
 import com.example.abhoy.ui.theme.Green
 
 private val contactLabels =
     listOf(R.string.contact_primary, R.string.contact_secondary, R.string.contact_tertiary)
+
+private val documents = listOf(Photo.Nid to R.string.nid_passport, Photo.License to R.string.driving_license)
 
 // Each language is written in its own script so people can find theirs.
 private val languages = listOf("en" to "English", "bn" to "বাংলা")
@@ -77,10 +90,27 @@ fun ProfileScreen(
     showMessage: (String) -> Unit,
     viewModel: ProfileViewModel = viewModel()
 ) {
-    val profile = viewModel.profile
-    val photoMessage = stringResource(R.string.feature_not_ready, stringResource(R.string.add_photo))
-    val saveMessage = stringResource(R.string.save_not_ready)
     LightStatusBarIcons()
+
+    val message = viewModel.message?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        if (message != null) {
+            showMessage(message)
+            viewModel.messageShown()
+        }
+    }
+
+    // Remembers which photo is being picked if Android restarts the app meanwhile.
+    var picking by rememberSaveable { mutableStateOf(Photo.Profile) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.savePhoto(picking, uri)
+    }
+    val pick: (Photo) -> Unit = {
+        picking = it
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+
+    viewModel.openDocument?.let { DocumentDialog(it, viewModel::closeDocument) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -92,7 +122,8 @@ fun ProfileScreen(
             .imePadding()
             .verticalScroll(rememberScrollState())
     ) {
-        ProfileHeader(onChangePhoto = { showMessage(photoMessage) })
+        ProfileHeader(viewModel.profilePhoto, onChangePhoto = { pick(Photo.Profile) })
+        val profile = viewModel.profile ?: return@Column
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
@@ -101,7 +132,7 @@ fun ProfileScreen(
 
             Section(R.string.emergency_contacts) {
                 profile.contacts.forEachIndexed { index, contact ->
-                    ContactFields(contactLabels[index], contact) { viewModel.updateContact(index, it) }
+                    ContactFields(contactLabels[index], contact, viewModel.showPhoneErrors) { viewModel.updateContact(index, it) }
                 }
             }
             Section(R.string.present_address) {
@@ -128,12 +159,19 @@ fun ProfileScreen(
                 )
             }
             Section(R.string.personal_documents) {
-                DocumentRow(R.string.nid_passport, R.drawable.ic_id_card) { showMessage(photoMessage) }
-                DocumentRow(R.string.driving_license, R.drawable.ic_id_card) { showMessage(photoMessage) }
+                documents.forEach { (photo, title) ->
+                    DocumentRow(
+                        title = title,
+                        added = photo in viewModel.savedDocuments,
+                        onPick = { pick(photo) },
+                        onView = { viewModel.viewDocument(photo) },
+                        onRemove = { viewModel.removePhoto(photo) }
+                    )
+                }
             }
             Section(R.string.settings) {
                 LanguagePicker()
-                DarkModeSwitch()
+                DarkModeSwitch(viewModel::setDarkMode)
             }
             Surface(
                 onClick = onOpenAbout,
@@ -150,7 +188,7 @@ fun ProfileScreen(
                 }
             }
             Button(
-                onClick = { showMessage(saveMessage) },
+                onClick = viewModel::save,
                 shape = RoundedCornerShape(9.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.secondary,
@@ -178,7 +216,7 @@ private fun LightStatusBarIcons() {
 }
 
 @Composable
-private fun ProfileHeader(onChangePhoto: () -> Unit) {
+private fun ProfileHeader(photo: Bitmap?, onChangePhoto: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -203,12 +241,21 @@ private fun ProfileHeader(onChangePhoto: () -> Unit) {
         }
         Box {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-                Icon(
-                    painterResource(R.drawable.ic_profile),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(18.dp).size(60.dp)
-                )
+                if (photo != null) {
+                    Image(
+                        photo.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(96.dp)
+                    )
+                } else {
+                    Icon(
+                        painterResource(R.drawable.ic_profile),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(18.dp).size(60.dp)
+                    )
+                }
             }
             Surface(
                 onClick = onChangePhoto,
@@ -254,20 +301,28 @@ private fun ProfileField(
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    @StringRes error: Int? = null
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(stringResource(label), maxLines = 1) },
         singleLine = singleLine,
+        isError = error != null,
+        supportingText = error?.let { { Text(stringResource(it)) } },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = modifier.fillMaxWidth()
     )
 }
 
 @Composable
-private fun ContactFields(@StringRes title: Int, contact: Contact, onChange: (Contact) -> Unit) {
+private fun ContactFields(
+    @StringRes title: Int,
+    contact: Contact,
+    showError: Boolean,
+    onChange: (Contact) -> Unit
+) {
     Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ProfileField(R.string.contact_name, contact.name, { onChange(contact.copy(name = it)) }, Modifier.weight(1f))
@@ -276,7 +331,8 @@ private fun ContactFields(@StringRes title: Int, contact: Contact, onChange: (Co
             contact.phone,
             { onChange(contact.copy(phone = it)) },
             Modifier.weight(1f),
-            keyboardType = KeyboardType.Phone
+            keyboardType = KeyboardType.Phone,
+            error = if (showError && contact.hasPhoneError) R.string.invalid_phone else null
         )
     }
 }
@@ -324,33 +380,41 @@ private fun Picker(@StringRes label: Int, value: String, options: List<String>, 
 }
 
 @Composable
-private fun DocumentRow(@StringRes title: Int, @DrawableRes icon: Int, onAddPhoto: () -> Unit) {
+private fun DocumentRow(
+    @StringRes title: Int,
+    added: Boolean,
+    onPick: () -> Unit,
+    onView: () -> Unit,
+    onRemove: () -> Unit
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(
-            painterResource(icon),
+            painterResource(R.drawable.ic_id_card),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.secondary
         )
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
             Text(
-                stringResource(R.string.not_added),
+                stringResource(if (added) R.string.photo_added else R.string.not_added),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        if (added) {
+            TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) }
+        }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = onAddPhoto,
+            onClick = onPick,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary
             ),
             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-        ) { Text(stringResource(R.string.add_photo)) }
-        // There is nothing to view until a photo has been added.
-        OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+        ) { Text(stringResource(if (added) R.string.change else R.string.add_photo)) }
+        OutlinedButton(onClick = onView, enabled = added, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
             Text(stringResource(R.string.view))
         }
     }
@@ -366,21 +430,32 @@ private fun LanguagePicker() {
 }
 
 @Composable
-private fun DarkModeSwitch() {
+private fun DarkModeSwitch(onChange: (Boolean) -> Unit) {
     val dark = isSystemInDarkTheme()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .toggleable(value = dark, role = Role.Switch) { on ->
-                AppCompatDelegate.setDefaultNightMode(
-                    if (on) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-                )
-            }
+            .toggleable(value = dark, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 4.dp)
     ) {
         Text(stringResource(R.string.dark_mode), Modifier.weight(1f))
         Switch(checked = dark, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun DocumentDialog(document: Bitmap, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+        text = {
+            Image(
+                document.asImageBitmap(),
+                contentDescription = stringResource(R.string.personal_documents),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    )
 }

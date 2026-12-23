@@ -23,7 +23,6 @@
     <string name="filter_date">Sort by Date</string>
     <string name="filter_time">Sort by Time</string>
     <string name="filter_event">Sort by Event</string>
-    <string name="history_sample">Sample events</string>
     <string name="event_medical">Medical Emergency</string>
     <string name="event_fire">Fire Alert</string>
     <string name="event_police">Police Call</string>
@@ -34,14 +33,6 @@
     <string name="label_details">Details:</string>
     <string name="status_active">Active</string>
     <string name="status_resolved">Resolved</string>
-    <string name="sample_place_1">Gulshan 1, Dhaka</string>
-    <string name="sample_place_2">Banani, Dhaka</string>
-    <string name="sample_place_3">Dhanmondi, Dhaka</string>
-    <string name="sample_place_4">Mirpur 10, Dhaka</string>
-    <string name="sample_detail_medical">Called the nearest hospital.</string>
-    <string name="sample_detail_fire">Called the nearest fire station.</string>
-    <string name="sample_detail_police">Called the nearest police station.</string>
-    <string name="sample_detail_panic">SOS sent to 3 emergency contacts.</string>
     <string name="full_name">Full Name</string>
     <string name="change_photo">Change photo</string>
     <string name="emergency_contacts">Emergency Contacts</string>
@@ -72,7 +63,6 @@
     <string name="dark_mode">Dark Mode</string>
     <string name="about_app">About Abhoy App</string>
     <string name="save_profile">Save Profile</string>
-    <string name="save_not_ready">Saving is not working yet. Changes are lost when the app closes.</string>
     <string name="about_title">About Abhoy</string>
     <string name="share">Share</string>
     <string name="about_description">Abhoy is a Personal Safety App designed to ensure your security with real-time alerts, emergency contacts, and safety tools. Stay connected, stay safe.</string>
@@ -84,4 +74,15 @@
     <string name="role_data">Data Analyst &amp; System Architect</string>
     <string name="academic_project">Academic Project</string>
     <string name="close">Close</string>
+    <string name="history_empty">No emergency events yet.</string>
+    <string name="place_unknown">Unknown</string>
+    <string name="invalid_phone">Enter a valid mobile number</string>
+    <string name="fix_phone_numbers">Not saved. Check the contact phone numbers.</string>
+    <string name="profile_saved">Profile saved.</string>
+    <string name="save_failed">Could not save. Please try again.</string>
+    <string name="load_failed">Some saved data could not be read.</string>
+    <string name="photo_failed">Could not open this photo.</string>
+    <string name="photo_added">Photo added</string>
+    <string name="change">Change</string>
+    <string name="remove">Remove</string>
 </resources>

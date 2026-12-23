@@ -76,9 +76,9 @@ class TrackingController(private val app: AbhoyApplication) {
             }
         }
         job = scope.launch {
-            launch { eventId = logStart(recipients.size) }
             repeatUpdates(TRACK_INTERVAL_MILLIS, TRACK_DURATION_MILLIS, System::currentTimeMillis) { first ->
                 val fix = locate()
+                if (first) eventId = logStart(recipients.size, fix)
                 val now = System.currentTimeMillis()
                 val sent = sendToAll(recipients, trackMessage(profile.fullName, fix, now, first))
                 state.update { it?.copy(lastSentMillis = if (sent) now else it.lastSentMillis, failed = !sent) }
@@ -106,12 +106,16 @@ class TrackingController(private val app: AbhoyApplication) {
         null
     }
 
-    private suspend fun logStart(count: Int): Long? {
+    private suspend fun logStart(count: Int, fix: Fix?): Long? {
         var id: Long? = null
         saveHistory {
             id = app.historyDao.add(
                 HistoryEvent(
-                    EventType.Tracking, System.currentTimeMillis(), true, null, app.text(R.string.history_tracking, count)
+                    EventType.Tracking,
+                    System.currentTimeMillis(),
+                    true,
+                    fix?.coordinates,
+                    app.text(R.string.history_tracking, count)
                 )
             )
         }

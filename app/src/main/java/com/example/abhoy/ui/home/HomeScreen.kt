@@ -6,6 +6,7 @@ import android.Manifest.permission.SEND_SMS
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.compose.LocalActivity
@@ -82,7 +83,7 @@ private enum class HomeAction(@StringRes val label: Int, @DrawableRes val icon: 
     TrackMe(R.string.track_me, R.drawable.ic_track),
 }
 
-private enum class HomeDialog { NoContacts, ConfirmSafe, ExplainPermissions, Track, FakeCall }
+private enum class HomeDialog { NoContacts, ConfirmSafe, ExplainPermissions, SmsBlocked, Track, FakeCall }
 
 private enum class SetupProblem(@StringRes val label: Int) {
     Sms(R.string.setup_sms),
@@ -147,6 +148,9 @@ fun HomeScreen(
         if (kind != null) {
             // Without SMS permission this opens the SMS app instead.
             send(kind)
+        } else if (problem == SetupProblem.Sms && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Android blocks SMS for apps installed from a downloaded file until the user allows it in settings.
+            dialog = HomeDialog.SmsBlocked
         } else if (problem != null && activity != null && !activity.canAskAgain()) {
             context.openAppSettings()
         }
@@ -208,6 +212,16 @@ fun HomeScreen(
                 dialog = null
                 pending = null
             }
+        )
+        HomeDialog.SmsBlocked -> MessageDialog(
+            title = stringResource(R.string.sms_blocked_title),
+            text = stringResource(R.string.sms_blocked_text),
+            confirm = stringResource(R.string.open_settings),
+            onConfirm = {
+                dialog = null
+                context.openAppSettings()
+            },
+            onDismiss = { dialog = null }
         )
         HomeDialog.Track -> TrackDialog(
             active = tracking != null,

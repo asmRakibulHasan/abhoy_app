@@ -165,4 +165,7 @@
     <string name="delay_10_seconds">In 10 seconds</string>
     <string name="delay_1_minute">In 1 minute</string>
     <string name="delay_5_minutes">In 5 minutes</string>
+    <string name="sms_blocked_title">SMS is not allowed yet</string>
+    <string name="sms_blocked_text">Without it, SOS only opens your SMS app and you must press Send.\n\nIf Android blocked the permission:\n1. Open settings.\n2. Tap ⋮ at the top right, then \"Allow restricted settings\".\n3. Come back and tap the red bar again to allow SMS.\n\nIf there is no ⋮, tap Permissions, then SMS, and allow it.</string>
+    <string name="open_settings">Open settings</string>
 </resources>

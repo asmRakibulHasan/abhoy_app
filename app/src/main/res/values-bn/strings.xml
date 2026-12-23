@@ -165,4 +165,7 @@
     <string name="delay_10_seconds">১০ সেকেন্ড পরে</string>
     <string name="delay_1_minute">১ মিনিট পরে</string>
     <string name="delay_5_minutes">৫ মিনিট পরে</string>
+    <string name="sms_blocked_title">SMS-এর অনুমতি এখনো নেই</string>
+    <string name="sms_blocked_text">অনুমতি ছাড়া SOS শুধু আপনার SMS অ্যাপ খুলবে, পাঠাতে আপনাকেই চাপতে হবে।\n\nAndroid অনুমতি আটকে দিলে:\n1. সেটিংস খুলুন।\n2. উপরে ডানে ⋮ চাপুন, তারপর \"Allow restricted settings\" (সীমাবদ্ধ সেটিংসের অনুমতি) চাপুন।\n3. ফিরে এসে লাল বারে আবার চাপুন এবং SMS-এর অনুমতি দিন।\n\n⋮ না থাকলে Permissions, তারপর SMS চেপে অনুমতি দিন।</string>
+    <string name="open_settings">সেটিংস খুলুন</string>
 </resources>

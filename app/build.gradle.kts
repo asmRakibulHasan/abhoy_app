@@ -1,9 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
+
+// Holds the release key's location and passwords. It is not in git. Without it the release APK is unsigned.
+val keystoreFile = rootProject.file("keystore/keystore.properties")
 
 android {
     namespace = "com.example.abhoy"
@@ -23,8 +28,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            val keystore = Properties().apply { keystoreFile.inputStream().use(::load) }
+            create("release") {
+                storeFile = keystoreFile.resolveSibling(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
+            ndk {
+                // Phones use these two. Leaving out the emulator-only ones makes the APK smaller.
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
             optimization {
                 enable = false
             }

@@ -20,17 +20,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.abhoy.AbhoyApplication
 import com.example.abhoy.R
 import com.example.abhoy.ui.about.AboutScreen
 import com.example.abhoy.ui.history.HistoryScreen
+import com.example.abhoy.ui.home.AlertScreen
 import com.example.abhoy.ui.home.HomeScreen
 import com.example.abhoy.ui.profile.ProfileScreen
 import kotlinx.coroutines.launch
@@ -64,6 +68,11 @@ fun AbhoyApp() {
         }
     }
 
+    val alerts = (LocalContext.current.applicationContext as AbhoyApplication).alerts
+    alerts.alert.collectAsStateWithLifecycle().value?.let {
+        AlertScreen(it, onCancel = alerts::cancel, onRetry = alerts::retry, onClose = alerts::close)
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         containerColor = MaterialTheme.colorScheme.background,
@@ -82,7 +91,7 @@ fun AbhoyApp() {
                 .padding(padding)
                 .consumeWindowInsets(padding)
         ) {
-            composable(Tab.Home.route) { HomeScreen(showMessage) }
+            composable(Tab.Home.route) { HomeScreen(onOpenProfile = { openTab(Tab.Profile) }, showMessage = showMessage) }
             composable(Tab.History.route) {
                 HistoryScreen(
                     onBack = { openTab(Tab.Home) },

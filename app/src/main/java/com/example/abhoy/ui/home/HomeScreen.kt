@@ -1,5 +1,15 @@
 package com.example.abhoy.ui.home
 
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
+import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.Manifest.permission.SEND_SMS
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -26,10 +36,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,7 +55,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.abhoy.R
+import com.example.abhoy.emergency.AlertKind
+import com.example.abhoy.emergency.hasPermission
+import com.example.abhoy.emergency.recipients
 import com.example.abhoy.ui.theme.SosRed
 import com.example.abhoy.ui.theme.SosRing
 
@@ -51,12 +75,120 @@ private enum class HomeAction(@StringRes val label: Int, @DrawableRes val icon: 
     TrackMe(R.string.track_me, R.drawable.ic_track),
 }
 
+private enum class HomeDialog { NoContacts, ConfirmSafe, ExplainPermissions }
+
+private enum class SetupProblem(@StringRes val label: Int) {
+    Sms(R.string.setup_sms),
+    Location(R.string.setup_location),
+}
+
+private val emergencyPermissions = arrayOf(SEND_SMS, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
+
+private fun Context.permissionProblem() = when {
+    !hasPermission(SEND_SMS) -> SetupProblem.Sms
+    !hasPermission(ACCESS_COARSE_LOCATION) -> SetupProblem.Location
+    else -> null
+}
+
+/** False once Android stops showing the permission question. Only app settings can change it then. */
+private fun Activity.canAskAgain() = emergencyPermissions.any {
+    !hasPermission(it) && ActivityCompat.shouldShowRequestPermissionRationale(this, it)
+}
+
+private fun Context.openAppSettings() {
+    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+}
+
 private val SosSize = 120.dp
 private val SheetHeight = 400.dp
 
 @Composable
-fun HomeScreen(showMessage: (String) -> Unit) {
-    val sosMessage = stringResource(R.string.sos_not_ready)
+fun HomeScreen(
+    onOpenProfile: () -> Unit,
+    showMessage: (String) -> Unit,
+    viewModel: HomeViewModel = viewModel()
+) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    val profile = viewModel.profile
+    val contactCount = profile?.recipients()?.size ?: 0
+    var dialog by rememberSaveable { mutableStateOf<HomeDialog?>(null) }
+    var pending by rememberSaveable { mutableStateOf<AlertKind?>(null) }
+    var problem by remember { mutableStateOf<SetupProblem?>(null) }
+
+    // Contacts and permissions can change on other screens, so check again on every return.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        problem = context.permissionProblem()
+        onPauseOrDispose {}
+    }
+
+    val send: (AlertKind) -> Unit = { kind ->
+        if (profile != null) {
+            if (kind == AlertKind.Sos) viewModel.alerts.startSos(profile) else viewModel.alerts.startSafe(profile)
+        }
+    }
+    val permissions = rememberLauncherForActivityResult(RequestMultiplePermissions()) {
+        problem = context.permissionProblem()
+        val kind = pending
+        pending = null
+        if (kind != null) {
+            // Without SMS permission this opens the SMS app instead.
+            send(kind)
+        } else if (problem != null && activity != null && !activity.canAskAgain()) {
+            context.openAppSettings()
+        }
+    }
+    val request: (AlertKind) -> Unit = { kind ->
+        when {
+            profile == null -> Unit
+            contactCount == 0 -> dialog = HomeDialog.NoContacts
+            kind == AlertKind.Safe && dialog != HomeDialog.ConfirmSafe -> dialog = HomeDialog.ConfirmSafe
+            !context.hasPermission(SEND_SMS) -> {
+                pending = kind
+                dialog = HomeDialog.ExplainPermissions
+            }
+            else -> {
+                dialog = null
+                send(kind)
+            }
+        }
+    }
+
+    when (dialog) {
+        HomeDialog.NoContacts -> MessageDialog(
+            title = stringResource(R.string.no_contacts_title),
+            text = stringResource(R.string.no_contacts_text),
+            confirm = stringResource(R.string.add_contact),
+            onConfirm = {
+                dialog = null
+                onOpenProfile()
+            },
+            onDismiss = { dialog = null }
+        )
+        HomeDialog.ConfirmSafe -> MessageDialog(
+            title = stringResource(R.string.safe_title),
+            text = pluralStringResource(R.plurals.safe_text, contactCount, contactCount),
+            confirm = stringResource(R.string.send),
+            onConfirm = { request(AlertKind.Safe) },
+            onDismiss = { dialog = null }
+        )
+        HomeDialog.ExplainPermissions -> MessageDialog(
+            title = stringResource(R.string.permission_title),
+            text = stringResource(R.string.permission_text),
+            confirm = stringResource(R.string.continue_label),
+            onConfirm = {
+                dialog = null
+                permissions.launch(emergencyPermissions)
+            },
+            onDismiss = {
+                dialog = null
+                pending = null
+            }
+        )
+        null -> Unit
+    }
+
     val locationMessage = stringResource(R.string.feature_not_ready, stringResource(R.string.my_location))
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -104,25 +236,22 @@ fun HomeScreen(showMessage: (String) -> Unit) {
                             row.forEach { action ->
                                 val name = stringResource(action.label)
                                 val message = stringResource(R.string.feature_not_ready, name)
-                                ActionTile(name, action.icon, { showMessage(message) }, Modifier.weight(1f))
+                                val onClick = {
+                                    if (action == HomeAction.Safe) request(AlertKind.Safe) else showMessage(message)
+                                }
+                                ActionTile(name, action.icon, onClick, Modifier.weight(1f))
                             }
                         }
                     }
-                    Surface(
-                        shape = RoundedCornerShape(15.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            stringResource(R.string.tracking_off),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(14.dp)
-                        )
+                    when {
+                        profile != null && contactCount == 0 -> SetupBanner(R.string.setup_contacts, onOpenProfile)
+                        problem != null -> SetupBanner(problem!!.label) { dialog = HomeDialog.ExplainPermissions }
+                        else -> StatusBanner()
                     }
                 }
             }
             SosButton(
-                onClick = { showMessage(sosMessage) },
+                onClick = { request(AlertKind.Sos) },
                 modifier = Modifier.align(Alignment.TopCenter).offset(y = mapHeight - SosSize / 2)
             )
         }
@@ -169,5 +298,38 @@ private fun ActionTile(label: String, @DrawableRes icon: Int, onClick: () -> Uni
             Image(painterResource(icon), contentDescription = null, Modifier.size(38.dp))
             Text(label, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
         }
+    }
+}
+
+@Composable
+private fun StatusBanner() {
+    Surface(
+        shape = RoundedCornerShape(15.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            stringResource(R.string.tracking_off),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(14.dp)
+        )
+    }
+}
+
+@Composable
+private fun SetupBanner(@StringRes text: Int, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(15.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            stringResource(text),
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(14.dp)
+        )
     }
 }

@@ -16,7 +16,6 @@
     <string name="my_location">My location</string>
     <string name="sample_map">Sample map</string>
     <string name="tracking_off">Tracking Status: Off</string>
-    <string name="sos_not_ready">SOS is not working yet. No alert was sent. In an emergency, call 999.</string>
     <string name="feature_not_ready">%1$s is not working yet.</string>
     <string name="history_title">Emergency History</string>
     <string name="filter_all">All Events</string>
@@ -85,4 +84,39 @@
     <string name="photo_added">Photo added</string>
     <string name="change">Change</string>
     <string name="remove">Remove</string>
+    <string name="alert_countdown">Sending SOS in</string>
+    <string name="alert_locating">Getting your location…</string>
+    <string name="alert_sending">Sending…</string>
+    <string name="alert_sos_sent">SOS sent</string>
+    <string name="alert_safe_sent">Your contacts have been told you are safe</string>
+    <string name="alert_some_sent">Some messages were not sent</string>
+    <string name="alert_none_sent">No message was sent</string>
+    <string name="alert_needs_app">Not sent yet. Press Send in your SMS app.</string>
+    <string name="alert_channel">Emergency alerts</string>
+    <string name="alert_notification">Sending your message</string>
+    <string name="status_sending">Sending</string>
+    <string name="status_sent">Sent</string>
+    <string name="status_failed">Not sent</string>
+    <string name="retry">Try again</string>
+    <string name="open_sms_app">Open SMS app</string>
+    <string name="call_999">Call 999</string>
+    <string name="cancel">Cancel</string>
+    <string name="send">Send</string>
+    <string name="continue_label">Continue</string>
+    <string name="no_contacts_title">No emergency contact</string>
+    <string name="no_contacts_text">No alert was sent. Add and save at least one contact with a mobile number. In an emergency, call 999.</string>
+    <string name="add_contact">Add contact</string>
+    <string name="safe_title">Tell your contacts you are safe?</string>
+    <string name="permission_title">Allow SMS and location</string>
+    <string name="permission_text">Abhoy sends SMS only when you ask it to, and adds your location to an SOS. Your operator may charge for SMS. If you do not allow SMS, you must press Send yourself in your SMS app.</string>
+    <string name="setup_contacts">SOS is not ready. Tap to add a contact.</string>
+    <string name="setup_sms">SOS cannot send SMS by itself. Tap to allow.</string>
+    <string name="setup_location">SOS cannot add your location. Tap to allow.</string>
+    <string name="history_sos_started">SOS started.</string>
+    <string name="history_sos_result">SOS messages sent: %1$d of %2$d.</string>
+    <string name="history_sos_app">SOS message opened in the SMS app.</string>
+    <plurals name="safe_text">
+        <item quantity="one">This sends an SMS to %1$d contact.</item>
+        <item quantity="other">This sends an SMS to %1$d contacts.</item>
+    </plurals>
 </resources>

@@ -8,6 +8,9 @@ import com.example.abhoy.data.ProfileStore
 import com.example.abhoy.data.SettingsStore
 import com.example.abhoy.data.Vault
 import com.example.abhoy.data.keystoreKey
+import com.example.abhoy.emergency.AlertController
+import com.example.abhoy.emergency.Locator
+import com.example.abhoy.emergency.SmsSender
 import java.io.File
 
 /** Holds the app's stores. Everything stays on this phone. */
@@ -20,6 +23,10 @@ class AbhoyApplication : Application() {
     val historyDao by lazy {
         Room.databaseBuilder(this, HistoryDatabase::class.java, "history.db").build().historyDao()
     }
+
+    val locator by lazy { Locator(this) }
+    val smsSender by lazy { SmsSender(this) }
+    val alerts by lazy { AlertController(this) }
 
     override fun onCreate() {
         super.onCreate()

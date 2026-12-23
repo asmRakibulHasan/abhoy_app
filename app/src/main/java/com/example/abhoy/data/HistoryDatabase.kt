@@ -14,6 +14,12 @@ interface HistoryDao {
 
     @Insert
     suspend fun add(event: HistoryEvent): Long
+
+    @Query("UPDATE events SET details = :details WHERE id = :id")
+    suspend fun setDetails(id: Long, details: String)
+
+    @Query("UPDATE events SET active = 0")
+    suspend fun resolveAll()
 }
 
 @Database(entities = [HistoryEvent::class], version = 1)

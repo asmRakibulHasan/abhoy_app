@@ -16,7 +16,6 @@
     <string name="my_location">আমার অবস্থান</string>
     <string name="sample_map">নমুনা মানচিত্র</string>
     <string name="tracking_off">ট্র্যাকিং: বন্ধ</string>
-    <string name="sos_not_ready">SOS এখনও চালু হয়নি। কোনো সতর্কবার্তা পাঠানো হয়নি। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।</string>
     <string name="feature_not_ready">%1$s এখনও চালু হয়নি।</string>
     <string name="history_title">জরুরি ইতিহাস</string>
     <string name="filter_all">সব ঘটনা</string>
@@ -85,4 +84,39 @@
     <string name="photo_added">ছবি যোগ করা হয়েছে</string>
     <string name="change">পরিবর্তন করুন</string>
     <string name="remove">মুছে ফেলুন</string>
+    <string name="alert_countdown">SOS পাঠানো হবে</string>
+    <string name="alert_locating">আপনার অবস্থান খোঁজা হচ্ছে…</string>
+    <string name="alert_sending">পাঠানো হচ্ছে…</string>
+    <string name="alert_sos_sent">SOS পাঠানো হয়েছে</string>
+    <string name="alert_safe_sent">আপনি নিরাপদ, তা যোগাযোগদের জানানো হয়েছে</string>
+    <string name="alert_some_sent">কিছু বার্তা পাঠানো যায়নি</string>
+    <string name="alert_none_sent">কোনো বার্তা পাঠানো যায়নি</string>
+    <string name="alert_needs_app">এখনও পাঠানো হয়নি। আপনার SMS অ্যাপে Send চাপুন।</string>
+    <string name="alert_channel">জরুরি সতর্কবার্তা</string>
+    <string name="alert_notification">আপনার বার্তা পাঠানো হচ্ছে</string>
+    <string name="status_sending">পাঠানো হচ্ছে</string>
+    <string name="status_sent">পাঠানো হয়েছে</string>
+    <string name="status_failed">পাঠানো যায়নি</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="open_sms_app">SMS অ্যাপ খুলুন</string>
+    <string name="call_999">৯৯৯ নম্বরে কল করুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="send">পাঠান</string>
+    <string name="continue_label">চালিয়ে যান</string>
+    <string name="no_contacts_title">জরুরি যোগাযোগ নেই</string>
+    <string name="no_contacts_text">কোনো সতর্কবার্তা পাঠানো হয়নি। মোবাইল নম্বরসহ অন্তত একটি যোগাযোগ যোগ করে সংরক্ষণ করুন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।</string>
+    <string name="add_contact">যোগাযোগ যোগ করুন</string>
+    <string name="safe_title">আপনি নিরাপদ, তা যোগাযোগদের জানাবেন?</string>
+    <string name="permission_title">SMS ও অবস্থানের অনুমতি দিন</string>
+    <string name="permission_text">আপনি চাইলে তবেই অভয় SMS পাঠায় এবং SOS বার্তায় আপনার অবস্থান যোগ করে। অপারেটর SMS-এর জন্য টাকা কাটতে পারে। SMS-এর অনুমতি না দিলে SMS অ্যাপে আপনাকেই Send চাপতে হবে।</string>
+    <string name="setup_contacts">SOS প্রস্তুত নয়। যোগাযোগ যোগ করতে চাপুন।</string>
+    <string name="setup_sms">SOS নিজে SMS পাঠাতে পারছে না। অনুমতি দিতে চাপুন।</string>
+    <string name="setup_location">SOS আপনার অবস্থান যোগ করতে পারছে না। অনুমতি দিতে চাপুন।</string>
+    <string name="history_sos_started">SOS শুরু হয়েছে।</string>
+    <string name="history_sos_result">%2$d জনের মধ্যে %1$d জনকে SOS পাঠানো হয়েছে।</string>
+    <string name="history_sos_app">SMS অ্যাপে SOS বার্তা খোলা হয়েছে।</string>
+    <plurals name="safe_text">
+        <item quantity="one">%1$d জনকে SMS পাঠানো হবে।</item>
+        <item quantity="other">%1$d জনকে SMS পাঠানো হবে।</item>
+    </plurals>
 </resources>

@@ -34,7 +34,7 @@ class ProfileDataTest {
 
     @Test
     fun rejectsOtherNumbers() {
-        listOf("", "999", "0171234567", "017123456789", "01212345678", "0212345678", "+14155550123", "abc").forEach {
+        listOf("", "123", "0171234567", "017123456789", "01212345678", "0212345678", "+14155550123", "abc").forEach {
             assertNull(it, normalizePhone(it))
         }
     }

@@ -47,8 +47,6 @@ import com.example.abhoy.emergency.AlertKind
 import com.example.abhoy.emergency.AlertPhase
 import com.example.abhoy.emergency.Recipient
 import com.example.abhoy.emergency.SendStatus
-import com.example.abhoy.ui.EMERGENCY_NUMBER
-import com.example.abhoy.ui.dial
 import com.example.abhoy.ui.openSmsApp
 import com.example.abhoy.ui.theme.SosRed
 
@@ -164,13 +162,6 @@ private fun ResultContent(alert: Alert, onRetry: () -> Unit, onClose: () -> Unit
             onClick = { context.openSmsApp(phones, alert.text) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) { Text(stringResource(R.string.open_sms_app)) }
-    }
-    if (alert.kind == AlertKind.Sos) {
-        Button(
-            onClick = { context.dial(EMERGENCY_NUMBER) },
-            colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-        ) { Text(stringResource(R.string.call_999)) }
     }
     TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) }
 }

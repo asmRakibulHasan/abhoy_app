@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -29,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,10 +40,8 @@ import com.example.abhoy.R
 import com.example.abhoy.data.NearbyStation
 import com.example.abhoy.data.Station
 import com.example.abhoy.data.StationType
-import com.example.abhoy.ui.EMERGENCY_NUMBER
 import com.example.abhoy.ui.dial
 import com.example.abhoy.ui.openInMaps
-import com.example.abhoy.ui.theme.SosRed
 
 /** What is known about the stations around the user. */
 sealed interface NearbyState {
@@ -72,7 +68,7 @@ private val StationType.unnamed
     }
 
 /**
- * 999 always comes first. Few stations have a phone number, and those numbers are not verified.
+ * Few stations have a phone number, and those numbers are not verified.
  * Android does not tell apps whether a call was answered, so after a call this offers the next one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,15 +102,10 @@ fun NearbySheet(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        stringResource(if (called.isEmpty()) type.title else R.string.nearby_after_call),
+                        stringResource(if (called.isEmpty() || next == null) type.title else R.string.nearby_after_call),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Button(
-                        onClick = { call(EMERGENCY_NUMBER, EMERGENCY_NUMBER) },
-                        colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    ) { Text(stringResource(R.string.call_999)) }
                     if (next != null) {
                         val name = next.station.displayName()
                         OutlinedButton(

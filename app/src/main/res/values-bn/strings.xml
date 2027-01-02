@@ -97,12 +97,11 @@
     <string name="status_failed">পাঠানো যায়নি</string>
     <string name="retry">আবার চেষ্টা করুন</string>
     <string name="open_sms_app">SMS অ্যাপ খুলুন</string>
-    <string name="call_999">৯৯৯ নম্বরে কল করুন</string>
     <string name="cancel">বাতিল</string>
     <string name="send">পাঠান</string>
     <string name="continue_label">চালিয়ে যান</string>
     <string name="no_contacts_title">জরুরি যোগাযোগ নেই</string>
-    <string name="no_contacts_text">কোনো সতর্কবার্তা পাঠানো হয়নি। মোবাইল নম্বরসহ অন্তত একটি যোগাযোগ যোগ করে সংরক্ষণ করুন। জরুরি প্রয়োজনে ৯৯৯ নম্বরে কল করুন।</string>
+    <string name="no_contacts_text">কোনো সতর্কবার্তা পাঠানো হয়নি। মোবাইল নম্বরসহ অন্তত একটি যোগাযোগ যোগ করে সংরক্ষণ করুন।</string>
     <string name="add_contact">যোগাযোগ যোগ করুন</string>
     <string name="safe_title">আপনি নিরাপদ, তা যোগাযোগদের জানাবেন?</string>
     <string name="permission_title">SMS ও অবস্থানের অনুমতি দিন</string>
@@ -124,10 +123,10 @@
     <string name="nearby_fire">কাছের ফায়ার স্টেশন</string>
     <string name="nearby_hospital">কাছের হাসপাতাল</string>
     <string name="nearby_after_call">কেউ ধরেনি? অন্য নম্বরে চেষ্টা করুন।</string>
-    <string name="nearby_note">৯৯৯ জাতীয় জরুরি সেবা নম্বর। স্টেশনের নম্বরগুলো OpenStreetMap থেকে নেওয়া, যাচাই করা নয়।</string>
+    <string name="nearby_note">স্টেশনের নম্বরগুলো OpenStreetMap থেকে নেওয়া, যাচাই করা নয়।</string>
     <string name="nearby_no_permission">কাছের স্টেশন দেখতে অবস্থানের অনুমতি দিন।</string>
     <string name="nearby_no_location">আপনার অবস্থান পাওয়া যায়নি। লোকেশন চালু করে আবার চেষ্টা করুন।</string>
-    <string name="nearby_none">১০০ কিমির মধ্যে কোনো স্টেশনের তথ্য নেই। ৯৯৯ নম্বরে কল করুন।</string>
+    <string name="nearby_none">১০০ কিমির মধ্যে কোনো স্টেশনের তথ্য নেই।</string>
     <string name="allow_location">অবস্থানের অনুমতি দিন</string>
     <string name="unnamed_police">থানা (নাম নেই)</string>
     <string name="unnamed_fire">ফায়ার স্টেশন (নাম নেই)</string>

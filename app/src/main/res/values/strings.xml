@@ -97,12 +97,11 @@
     <string name="status_failed">Not sent</string>
     <string name="retry">Try again</string>
     <string name="open_sms_app">Open SMS app</string>
-    <string name="call_999">Call 999</string>
     <string name="cancel">Cancel</string>
     <string name="send">Send</string>
     <string name="continue_label">Continue</string>
     <string name="no_contacts_title">No emergency contact</string>
-    <string name="no_contacts_text">No alert was sent. Add and save at least one contact with a mobile number. In an emergency, call 999.</string>
+    <string name="no_contacts_text">No alert was sent. Add and save at least one contact with a mobile number.</string>
     <string name="add_contact">Add contact</string>
     <string name="safe_title">Tell your contacts you are safe?</string>
     <string name="permission_title">Allow SMS and location</string>
@@ -124,10 +123,10 @@
     <string name="nearby_fire">Fire stations near you</string>
     <string name="nearby_hospital">Hospitals near you</string>
     <string name="nearby_after_call">No answer? Try another number.</string>
-    <string name="nearby_note">999 is the national emergency number. Station numbers come from OpenStreetMap and are not verified.</string>
+    <string name="nearby_note">Station numbers come from OpenStreetMap and are not verified.</string>
     <string name="nearby_no_permission">Allow location to see the nearest stations.</string>
     <string name="nearby_no_location">Your location could not be found. Turn on location, then try again.</string>
-    <string name="nearby_none">No station is known within 100 km. Call 999.</string>
+    <string name="nearby_none">No station is known within 100 km.</string>
     <string name="allow_location">Allow location</string>
     <string name="unnamed_police">Police station (no name)</string>
     <string name="unnamed_fire">Fire station (no name)</string>

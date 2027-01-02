@@ -6,8 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
 
-const val EMERGENCY_NUMBER = "999"
-
 /** Opens the dialer with the number filled in. The user sees it and presses Call. */
 fun Context.dial(phone: String) = open(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
 
